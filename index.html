@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Unseen World: An Introduction to Abstract Painting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            color: #e5e5e5;
+            overflow: hidden; /* Prevent scrolling, use slide navigation */
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .slide {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            position: absolute;
+            top: 0;
+            left: 0;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            z-index: 10;
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-nav:hover {
+            background: white;
+            color: black;
+        }
+
+        .glass-panel {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+        }
+
+        /* Custom Scrollbar for text content */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        /* Image Stylings */
+        .art-frame {
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease;
+        }
+        .art-frame:hover {
+            transform: scale(1.02);
+        }
+
+        /* Interactive Elements */
+        #pollock-canvas {
+            cursor: crosshair;
+        }
+        
+        .mondrian-cell {
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .mondrian-cell:hover {
+            opacity: 0.9;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Controls -->
+    <div class="fixed bottom-8 left-0 right-0 flex justify-center gap-4 z-50">
+        <button onclick="prevSlide()" class="btn-nav">← Previous</button>
+        <span id="slide-counter" class="flex items-center px-4 font-mono text-sm text-gray-400">1 / 10</span>
+        <button onclick="nextSlide()" class="btn-nav">Next →</button>
+    </div>
+
+    <!-- SLIDE 1: Intro -->
+    <div class="slide active flex-col justify-center items-center text-center bg-gradient-to-br from-gray-900 to-black">
+        <h1 class="text-6xl md:text-8xl font-bold mb-6 tracking-tighter">The Unseen World</h1>
+        <p class="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto serif italic">
+            "To venture beyond the visible, to explore a mode of expression that creates a reality of its own."
+        </p>
+        <div class="mt-12 animate-bounce text-gray-500">
+            <p class="text-sm uppercase tracking-widest">Begin Lecture</p>
+            ↓
+        </div>
+    </div>
+
+    <!-- SLIDE 2: Definition -->
+    <div class="slide flex-col md:flex-row items-center justify-center gap-12">
+        <div class="w-full md:w-1/2 p-8">
+            <h2 class="text-4xl font-bold mb-6 text-white">What is Abstract Painting?</h2>
+            <div class="glass-panel p-6 mb-6">
+                <p class="text-lg leading-relaxed text-gray-300 mb-4">
+                    Abstract art uses the visual language of <span class="text-blue-400 font-bold">shape, form, color, and line</span> to create a composition that exists independently of visual references in the world.
+                </p>
+                <p class="text-lg leading-relaxed text-gray-300">
+                    It is not a rejection of reality, but a deeper engagement with the <em>invisible</em> forces—emotion, music, spirituality, and structure.
+                </p>
+            </div>
+        </div>
+        <div class="w-full md:w-1/3 flex flex-col items-center">
+            <div class="relative w-full h-80 bg-gray-800 rounded-lg overflow-hidden art-frame group">
+                <!-- Interactive Concept: Blur Slider -->
+                <img id="abstract-demo-img" src="https://images.unsplash.com/photo-1472214103451-9374bd1c7dd1?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover transition-all duration-100" style="filter: blur(0px) contrast(100%);">
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <span class="bg-black/50 px-4 py-2 rounded text-sm text-white opacity-0 group-hover:opacity-100 transition-opacity">Drag slider below</span>
+                </div>
+            </div>
+            <div class="w-full mt-6">
+                <label class="text-xs uppercase tracking-widest text-gray-500 mb-2 block">Representation ↔ Abstraction</label>
+                <input type="range" min="0" max="100" value="0" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" oninput="updateAbstraction(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: Precursors -->
+    <div class="slide flex-col items-center justify-center">
+        <div class="w-full max-w-6xl">
+            <h2 class="text-4xl font-bold mb-2">Laying the Groundwork</h2>
+            <p class="text-gray-400 mb-8">Before pure abstraction, artists began to dissolve the object.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Turner -->
+                <div class="glass-panel p-4">
+                    <div class="h-64 overflow-hidden mb-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Rain_Steam_and_Speed_the_Great_Western_Railway.jpg" class="w-full h-full object-cover art-frame">
+                    </div>
+                    <h3 class="text-xl font-bold">J.M.W. Turner</h3>
+                    <p class="text-sm text-gray-400 italic">Rain, Steam and Speed (1844)</p>
+                    <p class="mt-2 text-sm text-gray-300">Turner dissolved solid forms into atmosphere and light. The train is barely visible; the <em>sensation</em> of speed and weather is the subject.</p>
+                </div>
+
+                <!-- Gauguin -->
+                <div class="glass-panel p-4">
+                    <div class="h-64 overflow-hidden mb-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Paul_Gauguin_-_Vision_after_the_Sermon_%28Jacob_Wrestling_with_the_Angel%29_-_Google_Art_Project.jpg" class="w-full h-full object-cover art-frame" style="object-position: top;">
+                    </div>
+                    <h3 class="text-xl font-bold">Paul Gauguin</h3>
+                    <p class="text-sm text-gray-400 italic">Vision After the Sermon (1888)</p>
+                    <p class="mt-2 text-sm text-gray-300">Gauguin used color not to describe reality (grass isn't red), but to express emotion. The red ground symbolizes spiritual struggle.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: The Pioneers -->
+    <div class="slide flex-col items-center justify-center">
+        <div class="w-full max-w-6xl flex flex-col md:flex-row gap-12 items-center">
+            <div class="w-full md:w-1/2">
+                <h2 class="text-4xl font-bold mb-6">The Leap into Pure Abstraction (1910-1915)</h2>
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 border-l-4 border-yellow-500">
+                        <h3 class="text-xl font-bold text-yellow-500">Wassily Kandinsky</h3>
+                        <p class="text-gray-300 mt-2">The "Father" of abstraction. He believed art should be like music—communicating spiritual truth without needing a physical subject.</p>
+                    </div>
+                    <div class="glass-panel p-6 border-l-4 border-white">
+                        <h3 class="text-xl font-bold text-white">Kazimir Malevich</h3>
+                        <p class="text-gray-300 mt-2">Sought the "Zero Point" of painting. His <em>Black Square</em> was not a picture of a square, but the presence of pure feeling and the absence of the object.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 grid grid-cols-2 gap-4">
+                <div class="flex flex-col gap-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b4/Vassily_Kandinsky%2C_1913_-_Composition_7.jpg" class="art-frame w-full h-64 object-cover">
+                    <span class="text-xs text-gray-500">Kandinsky, Composition VII (1913)</span>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/1/13/Casimir_Malevich_-_Black_Square_-_Google_Art_Project.jpg" class="art-frame w-full h-64 object-cover">
+                    <span class="text-xs text-gray-500">Malevich, Black Square (1915)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: Types of Abstraction - Introduction -->
+    <div class="slide flex-col items-center justify-center text-center">
+        <h2 class="text-5xl font-bold mb-8">Approaches to Abstraction</h2>
+        <p class="text-xl text-gray-400 max-w-3xl mx-auto mb-12">
+            Abstract art is not one style. It is a language with many dialects. We will explore four distinct ways artists construct an abstract image.
+        </p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-5xl">
+            <div class="glass-panel p-4 hover:bg-white/10 transition-colors">1. Stylization</div>
+            <div class="glass-panel p-4 hover:bg-white/10 transition-colors">2. Isolation</div>
+            <div class="glass-panel p-4 hover:bg-white/10 transition-colors">3. Sensory/Music</div>
+            <div class="glass-panel p-4 hover:bg-white/10 transition-colors">4. Action</div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: Stylizing the Subject -->
+    <div class="slide flex-col md:flex-row items-center justify-center gap-12">
+        <div class="w-full md:w-1/3">
+            <h2 class="text-3xl font-bold mb-4 text-blue-400">1. Stylizing the Subject</h2>
+            <p class="text-gray-300 mb-4">
+                The artist starts with a real object but simplifies or rearranges it. The "DNA" of the reality is still there.
+            </p>
+            <p class="text-gray-300 mb-4">
+                <strong>Cubism</strong> is the prime example, fracturing objects to show multiple viewpoints. <strong>Mondrian</strong> started with trees and slowly stylized them into grids.
+            </p>
+            <div class="mt-6 p-4 bg-gray-800 rounded text-sm text-gray-400 italic">
+                Interact: Click the grid on the right to build your own stylized Neoplasticist composition.
+            </div>
+        </div>
+        <div class="w-full md:w-1/2 h-96 bg-white p-2 art-frame flex items-center justify-center">
+            <!-- Interactive Mondrian Maker -->
+            <div id="mondrian-grid" class="w-full h-full grid grid-cols-4 grid-rows-4 gap-2 bg-black border-4 border-black">
+                <!-- JS will populate this -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Isolation / Magnification -->
+    <div class="slide flex-col items-center justify-center">
+        <div class="w-full max-w-5xl flex flex-col md:flex-row gap-8 items-center">
+             <div class="w-full md:w-1/2">
+                <div class="relative h-96 overflow-hidden art-frame rounded-lg">
+                    <!-- Simulating O'Keeffe Style - Using a flower close up stock photo due to strict O'Keeffe copyrights, but illustrating the PRINCIPLE -->
+                    <img src="https://images.unsplash.com/photo-1559563362-c667ba5f5480?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover transform scale-150 hover:scale-100 transition-transform duration-[3s]">
+                    <div class="absolute bottom-0 left-0 bg-black/70 text-white text-xs p-2">
+                        Method Demo: Extreme Magnification
+                    </div>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2">
+                <h2 class="text-3xl font-bold mb-4 text-pink-400">2. Isolating Elements</h2>
+                <p class="text-gray-300 mb-6">
+                    Instead of stylizing the whole object, the artist zooms in. They isolate a specific curve, texture, or color until the context is lost.
+                </p>
+                <div class="glass-panel p-6">
+                    <h3 class="font-bold text-white mb-2">Artist Focus: Georgia O'Keeffe</h3>
+                    <p class="text-sm text-gray-400">
+                        She painted flowers so large that they ceased to be just flowers and became landscapes of color and form. By removing the context, she forced the viewer to see the <em>abstraction</em> in nature.
+                    </p>
+                </div>
+                <div class="glass-panel p-6 mt-4">
+                    <h3 class="font-bold text-white mb-2">Artist Focus: Zahoor ul Akhlaq</h3>
+                    <p class="text-sm text-gray-400">
+                        He isolated the geometric <strong>grids</strong> underlying traditional Mughal miniatures, using them to structure modern abstract paintings.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: Responding to Music (Synesthesia) -->
+    <div class="slide flex-col items-center justify-center">
+        <div class="w-full max-w-6xl">
+            <h2 class="text-3xl font-bold mb-8 text-purple-400 text-center">3. Visualizing Music & Sensation</h2>
+            <div class="flex flex-col md:flex-row gap-12 items-center">
+                <div class="w-full md:w-1/2 text-right">
+                    <p class="text-lg text-gray-300 mb-6">
+                        For artists like <strong>Kandinsky</strong> and <strong>Paul Klee</strong>, painting was visual music. They used color to represent sound (Synesthesia).
+                    </p>
+                    <p class="text-gray-400 italic">
+                        "Color is the keyboard, the eyes are the harmonies, the soul is the piano with many strings." — Kandinsky
+                    </p>
+                    <div class="mt-8 flex justify-end gap-2">
+                        <!-- Interactive Sound Visualizer Concept -->
+                        <button class="w-12 h-12 rounded-full bg-yellow-500 hover:scale-110 transition-transform" onmouseenter="playVisualNote('yellow')"></button>
+                        <button class="w-12 h-12 rounded-full bg-blue-600 hover:scale-110 transition-transform" onmouseenter="playVisualNote('blue')"></button>
+                        <button class="w-12 h-12 rounded-full bg-red-600 hover:scale-110 transition-transform" onmouseenter="playVisualNote('red')"></button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Hover circles to visualize sound</p>
+                </div>
+                <div class="w-full md:w-1/2 relative h-80 bg-gray-900 border border-gray-700 rounded-lg overflow-hidden flex items-center justify-center">
+                    <!-- Canvas for visualizer -->
+                    <div id="music-canvas" class="w-full h-full relative">
+                        <div class="absolute inset-0 flex items-center justify-center text-gray-600 text-sm select-none">Visualizer Output</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 9: Documenting an Act (Action Painting) -->
+    <div class="slide flex-col items-center justify-center">
+        <h2 class="text-3xl font-bold mb-2 text-green-400">4. Documenting an Act</h2>
+        <p class="text-gray-400 mb-6">The subject is not a thing, but the <strong>event</strong> of painting itself.</p>
+        
+        <div class="flex flex-col md:flex-row w-full max-w-6xl gap-8 h-[60vh]">
+            <div class="w-full md:w-1/3 flex flex-col justify-center">
+                <div class="glass-panel p-6 mb-4">
+                    <h3 class="font-bold text-white mb-2">Jackson Pollock</h3>
+                    <p class="text-sm text-gray-300">
+                        Abstract Expressionism (Action Painting). He dripped paint onto canvas on the floor. The painting is a record of his movement, rhythm, and energy.
+                    </p>
+                </div>
+                <div class="p-4 bg-gray-800 rounded border border-gray-700">
+                    <p class="text-xs text-gray-400 uppercase font-bold mb-2">Interactive Studio</p>
+                    <p class="text-sm text-gray-300 mb-4">Move your mouse over the canvas to create your own action painting.</p>
+                    <button onclick="clearCanvas()" class="px-4 py-2 bg-white text-black text-sm rounded hover:bg-gray-200 w-full">Clear Canvas</button>
+                </div>
+            </div>
+            
+            <div class="w-full md:w-2/3 bg-[#f0f0e8] relative art-frame overflow-hidden cursor-crosshair shadow-inner" id="canvas-container">
+                <canvas id="pollock-canvas"></canvas>
+                <div class="absolute bottom-4 right-4 text-black/20 font-serif italic text-2xl pointer-events-none">My Action Painting</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10: Conclusion -->
+    <div class="slide flex-col items-center justify-center text-center bg-gradient-to-tl from-gray-900 to-black">
+        <h2 class="text-5xl font-bold mb-8">Your Assignment</h2>
+        <p class="text-xl text-gray-300 max-w-2xl mx-auto mb-12 leading-relaxed">
+            You must choose a set of three things (Times of Day, Songs, or Emotions).
+            <br><br>
+            Ask yourself: Will you <strong>stylize</strong> observation? <strong>Translate</strong> sound? Or <strong>document</strong> an emotion through gesture?
+        </p>
+        <div class="p-8 border border-white/20 rounded-lg">
+            <p class="serif italic text-2xl text-white">"Abstraction allows man to see with his mind what he cannot see physically with his eyes."</p>
+            <p class="text-sm text-gray-500 mt-4">— Arshile Gorky</p>
+        </div>
+        <button onclick="currentSlide = 0; showSlide(0);" class="mt-12 text-gray-500 hover:text-white underline">Restart Presentation</button>
+    </div>
+
+    <script>
+        // --- Slide Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('slide-counter');
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            counter.innerText = `${currentSlide + 1} / ${slides.length}`;
+            
+            // Init canvas if on Pollock slide
+            if(currentSlide === 8) {
+                initPollock();
+            }
+        }
+
+        function nextSlide() { showSlide(currentSlide + 1); }
+        function prevSlide() { showSlide(currentSlide - 1); }
+
+        // Keyboard nav
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- Interaction 1: Realism Slider ---
+        function updateAbstraction(val) {
+            const img = document.getElementById('abstract-demo-img');
+            // Blur logic
+            const blurVal = val / 5; 
+            // Contrast logic (increase contrast as it gets abstract)
+            const contrastVal = 100 + (val / 2);
+            // Saturate
+            const satVal = 100 + val;
+            
+            img.style.filter = `blur(${blurVal}px) contrast(${contrastVal}%) saturate(${satVal}%)`;
+            img.style.transform = `scale(${1 + (val/200)})`; // Zoom slightly
+        }
+
+        // --- Interaction 2: Mondrian Maker ---
+        const mondrianGrid = document.getElementById('mondrian-grid');
+        const colors = ['#ff0000', '#ffff00', '#0000ff', '#ffffff', '#000000']; // R, Y, B, W, K
+        
+        // Generate grid
+        for(let i=0; i<16; i++) {
+            let div = document.createElement('div');
+            div.className = 'mondrian-cell bg-white border border-black h-full w-full';
+            div.onclick = function() {
+                // Pick random color
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                this.style.backgroundColor = randomColor;
+            }
+            mondrianGrid.appendChild(div);
+        }
+
+        // --- Interaction 3: Music Visualizer ---
+        function playVisualNote(color) {
+            const container = document.getElementById('music-canvas');
+            const el = document.createElement('div');
+            
+            // Random properties
+            const size = Math.random() * 100 + 50;
+            const x = Math.random() * 80 + 10;
+            const y = Math.random() * 80 + 10;
+            
+            el.style.position = 'absolute';
+            el.style.left = `${x}%`;
+            el.style.top = `${y}%`;
+            el.style.width = `${size}px`;
+            el.style.height = `${size}px`;
+            el.style.borderRadius = '50%';
+            el.style.transform = 'translate(-50%, -50%) scale(0)';
+            el.style.transition = 'all 0.5s ease-out';
+            el.style.opacity = '0.8';
+            el.style.zIndex = '10';
+            
+            if(color === 'yellow') {
+                el.style.backgroundColor = '#FCD34D'; // Sharp
+                el.style.clipPath = 'polygon(50% 0%, 0% 100%, 100% 100%)'; // Triangle
+            } else if (color === 'blue') {
+                el.style.backgroundColor = '#3B82F6'; // Deep
+                el.style.borderRadius = '50%'; // Circle
+            } else {
+                el.style.backgroundColor = '#EF4444'; // Loud
+                el.style.borderRadius = '0%'; // Square
+            }
+
+            container.appendChild(el);
+
+            // Animate in
+            setTimeout(() => {
+                el.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 10);
+
+            // Animate out
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            }, 600);
+
+            // Cleanup
+            setTimeout(() => {
+                el.remove();
+            }, 1000);
+        }
+
+        // --- Interaction 4: Pollock Canvas ---
+        const canvas = document.getElementById('pollock-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let hue = 0;
+
+        function initPollock() {
+            const container = document.getElementById('canvas-container');
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            // Get mouse pos relative to canvas
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Velocity calculation for drip size
+            const speed = Math.abs(x - lastX) + Math.abs(y - lastY);
+            const lineWidth = Math.max(1, 20 - speed / 2); 
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            
+            // Bezier curve for smoother "fluid" look
+            ctx.quadraticCurveTo(lastX, lastY, x, y);
+            
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            // Random splatter color logic (Blacks, Whites, Earth tones + splashes)
+            const rand = Math.random();
+            if (rand > 0.95) ctx.strokeStyle = 'red';
+            else if (rand > 0.9) ctx.strokeStyle = 'yellow';
+            else if (rand > 0.6) ctx.strokeStyle = 'black';
+            else ctx.strokeStyle = '#e5e5e5'; // White/Cream
+
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+            
+            // Add "splatter" dots occasionally
+            if (Math.random() > 0.9) {
+                ctx.fillStyle = ctx.strokeStyle;
+                ctx.beginPath();
+                ctx.arc(x + (Math.random()*20-10), y + (Math.random()*20-10), Math.random()*5, 0, Math.PI*2);
+                ctx.fill();
+            }
+
+            lastX = x;
+            lastY = y;
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+        });
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseout', () => isDrawing = false);
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Resize handler
+        window.addEventListener('resize', initPollock);
+
+    </script>
+</body>
+</html>
